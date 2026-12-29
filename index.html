@@ -43,18 +43,37 @@ body{
 .part[data-phase="5"]{background:#0c1030}
 .part[data-phase="6"]{background:#392f67}
 .end{background:#fcd6ad}
-.cover,.part,.end{position:relative;padding-left:max(28px,calc(50% - 14rem));padding-right:max(28px,calc(50% - 14rem))}
+.cover,.part,.end{position:relative;padding-left:max(22px,calc(50% - 14rem));padding-right:max(22px,calc(50% - 14rem))}
 .cover>*,.stanza,.collage,.end>.ph,.spoons{z-index:1}
 .stanza{position:relative}
 
 .sky{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;transform:translateZ(0)}
 .sun{position:absolute;z-index:0;pointer-events:none;width:230px;height:230px;border-radius:50%;
   background:radial-gradient(closest-side,rgba(255,243,218,.95) 0%,rgba(255,243,218,.9) 40%,rgba(255,243,218,0) 100%)}
-.cover .sun{right:-50px;bottom:0}
-.part .sun{left:-50px;bottom:120px;opacity:.55}
+/* one sun and one moon for the whole poem, each a single layer that glides as the parts arrive:
+   gold and rising in the morning, small and high by day, golden in the afternoon, large and orange as it sets,
+   the moon through the night, then a rosy sunrise. Colours are stacked layers that only fade, so nothing repaints.
+   The sun stays clear of the bottom edge: Safari cuts fixed things off flat at its toolbar. */
+.day,.moon{position:fixed;z-index:0;pointer-events:none;border-radius:50%;transition:transform 2.6s cubic-bezier(.4,0,.2,1),opacity 1.6s ease}
+.day{top:-115px;right:-40px;width:230px;height:230px;
+  background:radial-gradient(closest-side,#fffbea 0%,rgba(255,250,230,.95) 38%,rgba(255,246,214,0) 100%);
+  transform:translate3d(0,30vh,0)}
+.day::before,.day::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity 2s ease}
+.day::before{background:radial-gradient(closest-side,#ffe9b0 0%,#ffdf9e 40%,rgba(255,206,140,0) 100%)}
+.day::after{background:radial-gradient(closest-side,#ffb27a 0%,#f7946a 42%,rgba(232,112,96,0) 100%)}
+.day[data-at="0"]::before,.day[data-at="1"]::before,.day[data-at="3"]::before{opacity:1}
+.day[data-at="4"]::after,.day[data-at="5"]::after,.day[data-at="6"]::after{opacity:1}
+.day[data-at="1"]{transform:translate3d(0,24vh,0)}
+.day[data-at="2"]{transform:translate3d(-50px,15vh,0) scale(.8)}
+.day[data-at="3"]{transform:translate3d(-10px,44vh,0)}
+.day[data-at="4"]{transform:translate3d(20px,calc(100svh - 156px),0) scale(1.25);opacity:.55}
+.day[data-at="5"]{transform:translate3d(20px,calc(100svh - 124px),0);opacity:0}
+.day[data-at="6"]{transform:translate3d(24px,min(68vh,100svh - 136px),0) scale(1.1);opacity:.65}
+.day[data-at="7"]{transform:translate3d(-60px,44vh,0);opacity:0}
+.moon{top:0;right:11%;width:46px;height:46px;box-shadow:inset -12px 5px 0 0 var(--moon);opacity:0;transform:translate3d(0,40vh,0) rotate(-18deg)}
+.moon.up{opacity:.85;transform:translate3d(0,10vh,0) rotate(-18deg)}
 .end .sun{z-index:0;left:50%;top:50%;width:420px;height:420px;margin:-260px 0 0 -210px;opacity:.7}
 .stars{position:absolute;left:0;top:-90px;width:100%;height:calc(100% + 190px);pointer-events:none;z-index:1}
-.moon{position:absolute;right:11%;top:18px;width:46px;height:46px;border-radius:50%;box-shadow:inset -12px 5px 0 0 var(--moon);transform:rotate(-18deg)}
 
 /* ---- the page ---- */
 main{overflow:hidden}
@@ -71,11 +90,10 @@ section.part{padding-top:clamp(84px,14vh,130px);padding-bottom:clamp(84px,14vh,1
 section.part:first-of-type{padding-top:40px}
 .part[data-phase="4"],.part[data-phase="5"],.part[data-phase="6"]{color:var(--ink-night)}
 
-.stanza{margin:0;font-size:clamp(1.14rem,4.75vw,1.4rem);line-height:1.72}
+/* sized to the screen so the longest line of the poem fits whole: no line wraps, all share one left edge */
+.stanza{margin:0;font-size:min(calc((100vw - 44px) / 22),1.27rem);line-height:1.85}
 .line{
   display:block;
-  /* a line too long for the screen turns over with a hanging indent */
-  padding-left:1.5em;text-indent:-1.5em;
 }
 .js .line{opacity:.15;transition:opacity .7s ease calc(var(--i,0) * 50ms)}
 .js .seen .line{opacity:1}
@@ -88,6 +106,7 @@ section.part:first-of-type{padding-top:40px}
 .round{border-radius:50%}
 .soft{border-radius:26px}
 .heartshape{position:relative;width:min(100%,360px);aspect-ratio:1}
+.last{position:relative;width:min(88%,340px);aspect-ratio:3/4}
 .js .ph{opacity:0;transform:translate3d(0,20px,0);
   transition:opacity .7s ease calc(var(--n) * 60ms),transform .9s cubic-bezier(.2,.7,.2,1) calc(var(--n) * 60ms)}
 .js .ph.in{opacity:1;transform:translate3d(0,0,0)}
@@ -136,7 +155,7 @@ section.part:first-of-type{padding-top:40px}
   .js .line{opacity:1;transition:none}
   .js .ph{transform:none;transition:opacity .4s ease}
   .cue,.heart span{animation:none}
-  .spoon{transition:none}
+  .spoon,.day,.moon,.day::before,.day::after{transition:none}
 }
 </style>
 </head>
@@ -145,7 +164,6 @@ section.part:first-of-type{padding-top:40px}
 <main>
   <header class="cover" data-phase="0">
     <img class="sky" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAIACAIAAAAngypRAAAAxklEQVR42tWXQQ6AIAwEt4b/P8Szz/EvePCgmAZ3KQQ9GWPapTDdiq3bDmABcD2S3d+IbwkWCZfVE5Dnqc+t3VUfk7rY5Gq4dVdXwv+tnn9cu9MBH1QvSR6vPqIbP6j+sKBzkyep96ndD/As1kWKTyYstyLUevx+fQg5UW1JzXPlPRnR9q1ZhI5TYeCnNiEkI9UKA5+a33Jm/qnnV/ubCSJFLImHgRhgOgzWBfYSKdrZ5fOTTZXxF8qlchypIAzEbUKGQUbqAIe7HZxnnCl+AAAAAElFTkSuQmCC" alt="">
-    <span class="sun" aria-hidden="true"></span>
     <i class="cue" aria-hidden="true"></i>
   </header>
 
@@ -169,7 +187,7 @@ section.part:first-of-type{padding-top:40px}
       <span class="ph arch" style="left:60%;top:7.82%;width:40%;aspect-ratio:40/53;--n:1"><img src="img/01.webp" width="562" height="750" alt="Us with an iced coffee" decoding="async"></span>
       <span class="ph soft" style="left:2%;top:43.58%;width:56%;aspect-ratio:56/42;--n:2"><img src="img/13.webp" width="566" height="426" alt="Mirror photo in a restaurant" decoding="async"></span>
       <span class="ph round" style="left:63%;top:40.78%;width:37%;aspect-ratio:37/37;--n:3"><img src="img/15.webp" width="562" height="562" alt="Us in the car" decoding="async"></span>
-      <span class="ph soft" style="left:18%;top:70.39%;width:70%;aspect-ratio:70/52.5;--n:4"><img src="img/21.webp" width="1000" height="751" alt="Four of us at a table in robes" decoding="async"></span>
+      <span class="ph soft" style="left:18%;top:70.39%;width:70%;aspect-ratio:70/52.5;--n:4"><img src="img/31.webp" width="730" height="548" alt="Us, smiling at home" decoding="async"></span>
     </div><!--/c-->
   </section>
 
@@ -184,13 +202,12 @@ section.part:first-of-type{padding-top:40px}
     <!--c--><div class="collage" style="aspect-ratio:100/136">
       <span class="ph arch" style="left:0%;top:8.82%;width:47%;aspect-ratio:47/63;--n:0"><img src="img/12.webp" width="562" height="750" alt="A kiss on the cheek at the station" decoding="async"></span>
       <span class="ph arch" style="left:53%;top:0.00%;width:47%;aspect-ratio:47/63;--n:1"><img src="img/14.webp" width="562" height="750" alt="Sunglasses in the sun" decoding="async"></span>
-      <span class="ph soft" style="left:28%;top:58.82%;width:44%;aspect-ratio:44/55;--n:2"><img src="img/16.webp" width="750" height="937" alt="Us, side by side" decoding="async"></span>
+      <span class="ph soft" style="left:28%;top:58.82%;width:44%;aspect-ratio:44/55;--n:2"><img src="img/29.webp" width="457" height="571" alt="Laughing after a swim" decoding="async"></span>
     </div><!--/c-->
   </section>
 
   <section class="part" data-phase="3">
     <img class="sky" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAIACAIAAAAngypRAAABDUlEQVR42rVTMRLDMAjDPf//i537gM7q0FxTDMiYOFPOCIEQpD1fbxF5iMj56U1ggi7WpZV4BvsWc1I41oo89SrSu7R9bVewVuLpFIax0sfC72jLsbbGu36R8ZUX23YBrFl+8PAaThBwM9XrUnCTXOxXtlfu7UYW5FIj98kdRAD6TLVL9oSHTDDMCf4G8whaLvKYrwy2LcfglWbdFw0JbCXds4ZwW6dDn/QZFrUtDl27s8TQGSxYeNYQz9ahGFQQ/7+FCTp+eilnEDEvQ7cLWOHFWkY65enMWAv1k7grq4P5vqwbMtv0KHCrIe5yFo0MTtE7fTpRumaQgqlZMvtzJqPgUs1MyhaXaFtUan4A9o788mbuKuYAAAAASUVORK5CYII=" alt="">
-    <span class="sun" aria-hidden="true"></span>
     <p class="stanza">
       <span class="line">We have built a whole life out of someday.</span>
       <span class="line">We furnish it over the phone,</span>
@@ -208,7 +225,7 @@ section.part:first-of-type{padding-top:40px}
       <span class="ph round" style="left:2%;top:10.45%;width:40%;aspect-ratio:40/50;--n:0"><img src="img/05.webp" width="414" height="518" alt="Us in a mirror" decoding="async"></span>
       <span class="ph arch" style="left:48%;top:0.00%;width:50%;aspect-ratio:50/67;--n:1"><img src="img/19.webp" width="520" height="695" alt="Dressed up in the mirror" decoding="async"></span>
       <span class="ph round" style="left:0%;top:55.22%;width:46%;aspect-ratio:46/46;--n:2"><img src="img/02.webp" width="459" height="459" alt="Mirror photo, cheek to cheek" decoding="async"></span>
-      <span class="ph soft" style="left:54%;top:55.22%;width:44%;aspect-ratio:44/59;--n:3"><img src="img/18.webp" width="458" height="610" alt="Holding up a box of mac and cheese" decoding="async"></span>
+      <span class="ph soft" style="left:54%;top:55.22%;width:44%;aspect-ratio:44/59;--n:3"><img src="img/23.webp" width="440" height="590" alt="A kiss in the mirror on holiday" decoding="async"></span>
     </div><!--/c-->
   </section>
 
@@ -228,15 +245,14 @@ section.part:first-of-type{padding-top:40px}
     <!--c--><div class="collage" style="aspect-ratio:100/140">
       <span class="ph arch" style="left:0%;top:0.00%;width:54%;aspect-ratio:54/72;--n:0"><img src="img/08.webp" width="749" height="1000" alt="Us on a city street at night" decoding="async"></span>
       <span class="ph round" style="left:62%;top:12.86%;width:38%;aspect-ratio:38/38;--n:1"><img src="img/10.webp" width="460" height="459" alt="Curled up on a couch in the cabin" decoding="async"></span>
-      <span class="ph soft" style="left:4%;top:57.14%;width:46%;aspect-ratio:46/57.5;--n:2"><img src="img/09.webp" width="530" height="662" alt="Laughing in the car" decoding="async"></span>
-      <span class="ph arch" style="left:58%;top:47.14%;width:42%;aspect-ratio:42/56;--n:3"><img src="img/06.webp" width="562" height="750" alt="Us in blue light" decoding="async"></span>
+      <span class="ph soft" style="left:4%;top:57.14%;width:46%;aspect-ratio:46/57.5;--n:2"><img src="img/26.webp" width="477" height="596" alt="A kiss on the cheek under the lights" decoding="async"></span>
+      <span class="ph arch" style="left:58%;top:47.14%;width:42%;aspect-ratio:42/56;--n:3"><img src="img/25.webp" width="436" height="582" alt="Dressed up under a chandelier" decoding="async"></span>
     </div><!--/c-->
   </section>
 
   <section class="part" data-phase="5">
     <img class="sky" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAIACAIAAAAngypRAAAAsUlEQVR42t2USw6AMAhEZ4xHcOFtvP+p6sJPoqlYENC46kLoPOwMHMYJQAeg7eiBcldSCrzvVB/SnWrAbE4rYBrnQ8B4Th/ASM4FMNv6asCXIqoG/CCn5MFPcDaExMlLAC+/cS2hrs8qtFfSpCAJHRWqDdUxI4SOY/r8M0Wf9jWtQlU9tZDdBaT3KO2vGSh0nohZQtERlV3A1F3wUkQlvR9FtME9zrugsuDjI7qNaRSaAZGCLFZf+D3FAAAAAElFTkSuQmCC" alt="">
     <svg class="stars" fill="#fff6e6" aria-hidden="true"><circle cx="62.3%" cy="74.2%" r="1.2" opacity="0.83"/><circle cx="74.0%" cy="92.2%" r="0.8" opacity="0.24"/><circle cx="94.3%" cy="64.9%" r="0.5" opacity="0.89"/><circle cx="57.4%" cy="1.3%" r="0.7" opacity="0.05"/><circle cx="91.6%" cy="76.6%" r="1.1" opacity="0.45"/><circle cx="13.9%" cy="61.7%" r="0.4" opacity="0.43"/><circle cx="98.2%" cy="87.2%" r="1.3" opacity="0.52"/><circle cx="53.9%" cy="67.8%" r="1.2" opacity="0.47"/><circle cx="69.1%" cy="96.7%" r="0.7" opacity="0.25"/><circle cx="0.3%" cy="67.8%" r="0.7" opacity="0.55"/><circle cx="48.1%" cy="70.5%" r="1.3" opacity="0.38"/><circle cx="2.3%" cy="75.0%" r="0.4" opacity="0.86"/><circle cx="0.9%" cy="4.7%" r="1.3" opacity="0.18"/><circle cx="19.7%" cy="75.6%" r="1.2" opacity="0.91"/><circle cx="77.6%" cy="10.8%" r="1.1" opacity="0.72"/><circle cx="86.0%" cy="3.7%" r="0.5" opacity="0.28"/><circle cx="34.1%" cy="61.1%" r="0.7" opacity="0.90"/><circle cx="92.4%" cy="54.5%" r="0.7" opacity="0.54"/><circle cx="17.7%" cy="7.8%" r="1.0" opacity="0.29"/><circle cx="99.7%" cy="16.2%" r="1.3" opacity="0.38"/><circle cx="59.4%" cy="82.6%" r="0.8" opacity="0.62"/><circle cx="5.6%" cy="91.6%" r="0.8" opacity="0.26"/><circle cx="83.8%" cy="13.1%" r="1.3" opacity="0.79"/><circle cx="63.0%" cy="78.8%" r="0.8" opacity="0.41"/><circle cx="14.9%" cy="84.5%" r="0.8" opacity="0.53"/><circle cx="99.9%" cy="85.2%" r="0.8" opacity="0.94"/><circle cx="48.8%" cy="73.0%" r="0.7" opacity="0.64"/><circle cx="40.4%" cy="14.7%" r="1.3" opacity="0.58"/><circle cx="96.0%" cy="62.7%" r="0.7" opacity="0.65"/><circle cx="77.5%" cy="69.5%" r="1.1" opacity="0.75"/><circle cx="36.3%" cy="70.4%" r="0.8" opacity="0.52"/><circle cx="77.0%" cy="69.1%" r="1.3" opacity="0.53"/><circle cx="65.0%" cy="58.1%" r="0.9" opacity="0.36"/><circle cx="25.1%" cy="67.2%" r="1.1" opacity="0.63"/><circle cx="64.7%" cy="79.8%" r="1.0" opacity="0.56"/><circle cx="73.8%" cy="82.8%" r="1.2" opacity="0.56"/><circle cx="87.0%" cy="68.8%" r="1.3" opacity="0.94"/><circle cx="83.7%" cy="93.7%" r="1.0" opacity="0.33"/><circle cx="72.0%" cy="73.0%" r="1.1" opacity="0.45"/><circle cx="58.1%" cy="66.6%" r="1.0" opacity="0.60"/><circle cx="77.5%" cy="63.7%" r="0.4" opacity="0.78"/><circle cx="21.9%" cy="68.6%" r="0.4" opacity="0.73"/><circle cx="19.3%" cy="3.6%" r="0.7" opacity="0.19"/><circle cx="61.2%" cy="59.0%" r="1.2" opacity="0.49"/><circle cx="41.0%" cy="11.5%" r="0.7" opacity="0.81"/><circle cx="3.6%" cy="61.4%" r="0.9" opacity="0.41"/><circle cx="33.9%" cy="58.1%" r="1.1" opacity="0.92"/><circle cx="41.9%" cy="81.3%" r="0.7" opacity="0.74"/><circle cx="14.2%" cy="59.6%" r="1.3" opacity="0.69"/><circle cx="96.8%" cy="60.9%" r="1.2" opacity="0.56"/><circle cx="0.1%" cy="10.8%" r="1.0" opacity="0.62"/><circle cx="14.1%" cy="62.9%" r="0.7" opacity="0.88"/><circle cx="97.2%" cy="38.0%" r="1.2" opacity="0.93"/><circle cx="98.4%" cy="49.2%" r="0.8" opacity="0.52"/><circle cx="12.2%" cy="62.2%" r="0.7" opacity="0.62"/><circle cx="78.2%" cy="82.7%" r="0.9" opacity="0.36"/><circle cx="27.4%" cy="93.5%" r="0.6" opacity="0.44"/><circle cx="29.3%" cy="60.8%" r="1.0" opacity="0.63"/><circle cx="60.4%" cy="74.3%" r="1.1" opacity="0.42"/><circle cx="30.1%" cy="53.3%" r="0.7" opacity="0.55"/><circle cx="74.5%" cy="59.1%" r="0.6" opacity="0.37"/><circle cx="45.6%" cy="91.7%" r="0.9" opacity="0.61"/><circle cx="1.5%" cy="77.8%" r="0.9" opacity="0.61"/><circle cx="70.8%" cy="63.2%" r="1.2" opacity="0.64"/><circle cx="6.6%" cy="83.6%" r="0.8" opacity="0.77"/><circle cx="28.6%" cy="78.1%" r="0.5" opacity="0.90"/><circle cx="47.8%" cy="54.9%" r="0.7" opacity="0.65"/><circle cx="15.4%" cy="58.6%" r="0.5" opacity="0.84"/><circle cx="23.0%" cy="82.0%" r="1.0" opacity="0.83"/><circle cx="2.6%" cy="72.3%" r="1.3" opacity="0.94"/><circle cx="70.1%" cy="4.9%" r="0.6" opacity="0.35"/><circle cx="64.6%" cy="95.2%" r="0.5" opacity="0.31"/><circle cx="29.2%" cy="91.8%" r="0.9" opacity="0.30"/><circle cx="4.4%" cy="10.8%" r="0.5" opacity="0.52"/><circle cx="5.8%" cy="57.5%" r="1.2" opacity="0.80"/><circle cx="37.4%" cy="5.6%" r="0.5" opacity="0.36"/><circle cx="55.5%" cy="62.1%" r="0.9" opacity="0.51"/><circle cx="25.4%" cy="75.1%" r="0.5" opacity="0.66"/><circle cx="17.9%" cy="71.3%" r="0.5" opacity="0.74"/><circle cx="66.8%" cy="9.1%" r="0.9" opacity="0.32"/><circle cx="23.9%" cy="87.7%" r="0.7" opacity="0.64"/><circle cx="79.6%" cy="2.9%" r="0.4" opacity="0.19"/><circle cx="15.1%" cy="95.2%" r="0.6" opacity="0.30"/><circle cx="11.6%" cy="97.3%" r="1.1" opacity="0.17"/><circle cx="14.0%" cy="62.5%" r="0.6" opacity="0.56"/><circle cx="33.3%" cy="61.4%" r="0.7" opacity="0.56"/><circle cx="13.6%" cy="83.1%" r="1.1" opacity="0.74"/><circle cx="43.3%" cy="85.2%" r="0.9" opacity="0.66"/><circle cx="57.3%" cy="74.0%" r="0.5" opacity="0.59"/><circle cx="48.2%" cy="3.2%" r="0.7" opacity="0.24"/><circle cx="93.8%" cy="68.8%" r="0.8" opacity="0.75"/><circle cx="94.5%" cy="11.8%" r="0.7" opacity="0.74"/><circle cx="67.4%" cy="72.9%" r="0.6" opacity="0.45"/><circle cx="40.1%" cy="97.4%" r="0.7" opacity="0.13"/></svg>
-    <span class="moon" aria-hidden="true"></span>
     <p class="stanza">
       <span class="line">Then the dark, where I rehearse the sound of your name</span>
       <span class="line">and wonder how a person could be so far</span>
@@ -254,7 +270,7 @@ section.part:first-of-type{padding-top:40px}
     <!--c--><div class="collage" style="aspect-ratio:100/132">
       <span class="ph round" style="left:18%;top:0.00%;width:64%;aspect-ratio:64/64;--n:0"><img src="img/07.webp" width="751" height="751" alt="A sleepy kiss" decoding="async"></span>
       <span class="ph arch" style="left:0%;top:53.03%;width:46%;aspect-ratio:46/61;--n:1"><img src="img/03.webp" width="749" height="1000" alt="A kiss on the shoulder" decoding="async"></span>
-      <span class="ph round" style="left:54%;top:56.82%;width:44%;aspect-ratio:44/55;--n:2"><img src="img/11.webp" width="562" height="702" alt="Making faces" decoding="async"></span>
+      <span class="ph round" style="left:54%;top:56.82%;width:44%;aspect-ratio:44/55;--n:2"><img src="img/27.webp" width="440" height="550" alt="A kiss in the mirror" decoding="async"></span>
     </div><!--/c-->
   </section>
 
@@ -268,7 +284,7 @@ section.part:first-of-type{padding-top:40px}
     </p>
     <!--c--><div class="collage" style="aspect-ratio:100/112">
       <span class="ph soft" style="left:0%;top:0.00%;width:72%;aspect-ratio:72/54;--n:0"><img src="img/17.webp" width="1000" height="751" alt="Resting on a pillow" decoding="async"></span>
-      <span class="ph arch" style="left:60%;top:53.57%;width:38%;aspect-ratio:38/51;--n:1"><img src="img/22.webp" width="234" height="312" alt="Us, smiling" decoding="async"></span>
+      <span class="ph arch" style="left:60%;top:53.57%;width:38%;aspect-ratio:38/51;--n:1"><img src="img/28.webp" width="394" height="529" alt="Lying close, half asleep" decoding="async"></span>
     </div><!--/c-->
   </section>
 
@@ -276,6 +292,7 @@ section.part:first-of-type{padding-top:40px}
     <img class="sky" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAIACAIAAAAngypRAAAArklEQVR42u2Vyw2AMAxDHdT9x2AD1mIGLiDxKcFNE9QiThyK83luUpmnEcAA4PJJENydnf4Um+6ST0w6Medz0B1798mXAOEE2ew+jfG+B+ZbSWR1PHlzf4pAyx4PxG3i0O3EZa/GCwa0N3EaCdc6I3ZdxMRFAOls4jbHaBJagYTvht26r0z1/bmHggez5GpIfbBiH7QXz9CDP2SfYD/kpiATMSMgW7lUBuO3xtchL86sB6EhCub4AAAAAElFTkSuQmCC" alt="">
     <span class="sun" aria-hidden="true"></span>
     <!--c--><span class="ph heartshape" style="--n:0"><img src="img/20.webp" width="667" height="667" alt="Arms around each other" decoding="async"></span><!--/c-->
+    <span class="ph arch last" style="--n:0"><img src="img/32.webp" width="750" height="1000" alt="Holding each other by the pool, the sea behind us" decoding="async"></span>
     <button class="spoons" id="spoons" type="button" aria-label="Two spoons">
       <span class="pair">
         <svg class="spoon a" viewBox="-12 -96 24 100" fill="currentColor" aria-hidden="true"><path d="M0,-94C7,-94 11,-86 11,-76C11,-65 5,-60 2.4,-54C1.6,-52 1.6,-50 1.6,-48C1.4,-34 2.6,-10 3,-2C3.2,2 -3.2,2 -3,-2C-2.6,-10 -1.4,-34 -1.6,-48C-1.6,-50 -1.6,-52 -2.4,-54C-5,-60 -11,-65 -11,-76C-11,-86 -7,-94 0,-94Z"/><ellipse class="shine" cx="0" cy="-76" rx="6.5" ry="11.5"/></svg>
@@ -284,6 +301,8 @@ section.part:first-of-type{padding-top:40px}
       <span class="hearts" id="hearts"></span>
     </button>
   </footer>
+  <span class="day" id="day" data-at="0" aria-hidden="true"></span>
+  <span class="moon" id="moon" aria-hidden="true"></span>
 </main>
 
 <script>
@@ -337,6 +356,17 @@ section.part:first-of-type{padding-top:40px}
       });
     }, { rootMargin: '-10% 0px -89% 0px' });
     parts.forEach(function(p){ bar.observe(p); });
+
+    // the sun and moon move on as a new part comes up the screen
+    var day = $('day'), moon = $('moon');
+    var move = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (!e.isIntersecting) return;
+        var at = e.target.dataset.phase;
+        day.dataset.at = at;
+        moon.classList.toggle('up', at === '5');
+      });
+    }, { rootMargin: '-90% 0px -9% 0px' });
+    parts.forEach(function(p){ move.observe(p); });
   } else photos.forEach(show);
 
   // ---- two spoons: they come together when the ending arrives, and hearts drift up ----
