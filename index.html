@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The mornings without you</title>
+<meta name="claude:search" content="A love poem presented as a slow scroll made for a phone. The sky behind the lines moves from morning through evening and night to sunrise as the reader scrolls, with stars and a crescent moon in the night stanzas. Soft serif type on a single narrow column. Also a digital poem card or love letter.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one narrow, left-aligned column of verse over a fixed sky that
+     moves from dawn to dusk to night to sunrise as each stanza passes */
+  --ink-day:#2b2244;
+  --ink-night:#fdf1e4;
+  --dawn:#f7dccb;
+  --night:#0c1033;
+  --rose:#d9577a;
+  --moon:#f6ecd6;
+  --display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"EB Garamond","Iowan Old Style",Palatino,Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100%;
+  background:var(--dawn);
+  color:var(--ink);
+  font-family:var(--body);
+  transition:color 1.6s ease;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ---- phase tokens: what the sky is doing for each part of the poem ---- */
+body{--ink:var(--ink-day);--halo:none;--stars:0;--so:.9;--sx:62vw;--sy:74vh;--sc:#fff1d6;--mo:0;--my:30px}
+body[data-phase="1"]{--sx:64vw;--sy:56vh}
+body[data-phase="2"]{--sx:60vw;--sy:16vh;--sc:#fff8e2}
+body[data-phase="3"]{--sx:6vw;--sy:30vh;--sc:#ffe3ab}
+body[data-phase="4"]{--ink:var(--ink-night);--halo:0 1px 14px rgba(12,10,45,.5);--stars:.3;--sx:-6vw;--sy:80vh;--sc:#ffb07a;--so:.8}
+body[data-phase="5"]{--ink:var(--ink-night);--halo:0 1px 14px rgba(12,10,45,.5);--stars:1;--sx:58vw;--sy:112vh;--so:0;--mo:1;--my:0px}
+body[data-phase="6"]{--ink:var(--ink-night);--halo:0 1px 14px rgba(12,10,45,.5);--stars:.45;--sx:58vw;--sy:90vh;--sc:#ffc9a0;--so:.55;--mo:.35;--my:-12px}
+body[data-phase="7"]{--sx:56vw;--sy:46vh;--sc:#fff2cc;--so:1}
+
+/* ---- the sky ---- */
+.sky{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 2s ease;pointer-events:none}
+.s0{background:linear-gradient(180deg,#aab4dc 0%,#e3c2d7 42%,#f9d8bf 78%,#fdebd3 100%)}
+.s1{background:linear-gradient(180deg,#c3d1ee 0%,#efd8e2 48%,#fde8d1 100%)}
+.s2{background:linear-gradient(180deg,#b6d2f0 0%,#e2ecf6 52%,#fdf3e0 100%)}
+.s3{background:linear-gradient(180deg,#a6c4e8 0%,#f0deC4 55%,#f8cd95 100%)}
+.s4{background:linear-gradient(180deg,#272150 0%,#57346a 40%,#8f486d 74%,#a8566a 100%)}
+.s5{background:linear-gradient(180deg,#080b26 0%,#131845 55%,#272256 100%)}
+.s6{background:linear-gradient(180deg,#171d4a 0%,#43376f 45%,#8d5479 80%,#b06877 100%)}
+.s7{background:linear-gradient(180deg,#a9c3ec 0%,#f3cfd6 46%,#ffdcae 82%,#fff0d2 100%)}
+body[data-phase="0"] .s0,body[data-phase="1"] .s1,body[data-phase="2"] .s2,body[data-phase="3"] .s3,
+body[data-phase="4"] .s4,body[data-phase="5"] .s5,body[data-phase="6"] .s6,body[data-phase="7"] .s7{opacity:1}
+
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:1;opacity:var(--stars);transition:opacity 2.2s ease;pointer-events:none}
+
+.sun{
+  position:fixed;left:0;top:0;z-index:1;pointer-events:none;
+  width:min(46vw,210px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,var(--sc) 0%,var(--sc) 30%,transparent 70%);
+  opacity:var(--so);
+  transform:translate(var(--sx),var(--sy));
+  transition:transform 2.8s cubic-bezier(.4,0,.2,1),opacity .9s ease;
+}
+.moon{
+  position:fixed;right:9vw;top:7vh;z-index:1;pointer-events:none;
+  width:42px;height:42px;border-radius:50%;
+  box-shadow:inset -11px 5px 0 0 var(--moon);
+  filter:drop-shadow(0 0 14px rgba(246,236,214,.55));
+  opacity:var(--mo);
+  transform:translateY(var(--my)) rotate(-18deg);
+  transition:opacity 2s ease,transform 2.8s ease;
+}
+
+/* ---- the page ---- */
+main{position:relative;z-index:2;max-width:31rem;margin:0 auto;padding:0 28px}
+
+.cover{
+  min-height:82vh;min-height:82svh;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:18px;
+  padding:72px 0 56px;
+}
+.eyebrow{
+  margin:0;font-size:.8rem;letter-spacing:.32em;text-transform:uppercase;
+  opacity:.72;
+}
+h1{
+  margin:0;font-family:var(--display);font-weight:300;font-style:italic;
+  font-size:clamp(2.8rem,13vw,4.4rem);line-height:.98;letter-spacing:-.01em;
+  text-wrap:balance;
+}
+.cue{display:block;margin-top:26px;width:1px;height:44px;background:currentColor;opacity:.6;transform-origin:top;animation:drip 2.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+section.part{padding:clamp(84px,17vh,170px) 0}
+section.part:first-of-type{padding-top:40px}
+
+.stanza{
+  margin:0;
+  font-size:clamp(1.14rem,4.75vw,1.4rem);
+  line-height:1.72;
+  text-shadow:var(--halo);
+}
+.line{
+  display:block;
+  /* a line too long for the screen turns over with a hanging indent */
+  padding-left:1.5em;text-indent:-1.5em;
+}
+.js .line{opacity:.2;transition:opacity 1.2s ease calc(var(--i,0) * 130ms)}
+.js .seen .line{opacity:1}
+
+.end{
+  padding:clamp(60px,12vh,120px) 0 clamp(150px,30vh,260px);
+  display:flex;justify-content:center;
+}
+.spoons{
+  position:relative;appearance:none;border:0;background:none;padding:12px 18px;margin:0;
+  color:inherit;cursor:pointer;font:inherit;border-radius:18px;
+}
+.spoons svg{display:block;width:124px;height:auto;overflow:visible}
+.spoons:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.spoons.tap svg{animation:clink .5s ease}
+@keyframes clink{0%,100%{transform:scale(1)}40%{transform:scale(.95) rotate(-1.5deg)}70%{transform:scale(1.02)}}
+
+/* the second spoon comes out of the drawer and leans in */
+.spoon{transform-origin:0 0;transition:transform 2.2s cubic-bezier(.25,.8,.25,1),opacity 1.4s ease}
+.spoon.a{transform:translate(40px,100px) rotate(2.5deg)}
+.spoon.b{transform:translate(70px,100px) rotate(-2.5deg)}
+.js .spoons:not(.together) .spoon.a{transform:translate(40px,100px) rotate(0deg)}
+.js .spoons:not(.together) .spoon.b{transform:translate(104px,100px) rotate(9deg);opacity:0}
+.spoon .shine{fill:none;stroke:#fff;stroke-opacity:.28;stroke-width:1}
+
+.hearts{position:absolute;left:50%;top:18px;width:0;height:0;pointer-events:none}
+.heart{
+  position:absolute;left:0;top:0;width:var(--s,16px);height:var(--s,16px);margin-left:calc(var(--s,16px) / -2);
+  color:var(--c,var(--rose));opacity:0;
+  filter:drop-shadow(0 2px 5px rgba(217,87,122,.28));
+  animation:rise var(--d,3.2s) cubic-bezier(.2,.6,.3,1) var(--w,0s) forwards;
+}
+.heart span{display:block;width:100%;height:100%;animation:sway var(--sw,1.5s) ease-in-out var(--w,0s) infinite alternate}
+.heart svg{display:block;width:100%;height:100%}
+@keyframes rise{
+  0%{transform:translate(var(--x0,0px),6px) scale(.2);opacity:0}
+  14%{opacity:.95}
+  60%{opacity:.85}
+  100%{transform:translate(var(--x1,0px),var(--up,-200px)) scale(1);opacity:0}
+}
+@keyframes sway{from{transform:translateX(calc(var(--a,8px) * -1)) rotate(-8deg)}to{transform:translateX(var(--a,8px)) rotate(8deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .spoon{transition:none}
+  .heart span{animation:none}
+  .js .line{opacity:1;transition:none}
+  .cue{animation:none}
+  .sky,.sun,.moon,#stars,body{transition-duration:.01s}
+}
+</style>
+</head>
+<body data-phase="0">
+
+<div class="sky s0"></div><div class="sky s1"></div><div class="sky s2"></div><div class="sky s3"></div>
+<div class="sky s4"></div><div class="sky s5"></div><div class="sky s6"></div><div class="sky s7"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="sun" aria-hidden="true"></div>
+<div class="moon" aria-hidden="true"></div>
+
+<main>
+  <header class="cover" data-phase="0">
+    <p class="eyebrow">A poem, for you</p>
+    <h1>The mornings without you</h1>
+    <i class="cue" aria-hidden="true"></i>
+  </header>
+
+  <section class="part" data-phase="1">
+    <p class="stanza">
+      <span class="line">On mornings without you,</span>
+      <span class="line">I wake reminiscing a dream:</span>
+      <span class="line">palm trees swaying in the storm,</span>
+      <span class="line">and us, untouched, in the calm of your car,</span>
+      <span class="line">a pub sub split down the middle,</span>
+      <span class="line">three desserts, two spoons,</span>
+      <span class="line">naming every place we would try</span>
+      <span class="line">the next time I came to you,</span>
+      <span class="line">the next time you came to me,</span>
+      <span class="line">as if the future were a menu</span>
+      <span class="line">and we had all the time in the world to order.</span>
+    </p>
+  </section>
+
+  <section class="part" data-phase="2">
+    <p class="stanza">
+      <span class="line">Never strangers to distance,</span>
+      <span class="line">ours always had a destination:</span>
+      <span class="line">two roads bending toward the same front door,</span>
+      <span class="line">the calendar a bridge we keep rebuilding.</span>
+    </p>
+  </section>
+
+  <section class="part" data-phase="3">
+    <p class="stanza">
+      <span class="line">We have built a whole life out of someday.</span>
+      <span class="line">We furnish it over the phone,</span>
+      <span class="line">how the apartment will look,</span>
+      <span class="line">how spotless we swear we will keep it,</span>
+      <span class="line">the silken windhound asleep by the door.</span>
+      <span class="line">I love that day.</span>
+      <span class="line">It is hard to be faithful to a morning</span>
+      <span class="line">I can only imagine,</span>
+      <span class="line">and harder still to let it go.</span>
+      <span class="line">Then we hang up,</span>
+      <span class="line">and I am standing in a home that is not there.</span>
+    </p>
+  </section>
+
+  <section class="part" data-phase="4">
+    <p class="stanza">
+      <span class="line">The evenings I carry</span>
+      <span class="line">with no one to set them down beside—</span>
+      <span class="line">some days it is a fever,</span>
+      <span class="line">every nerve asking the same question,</span>
+      <span class="line">my whole body petitioning for you.</span>
+      <span class="line">Without you, the tide has no moon to answer to.</span>
+      <span class="line">Good news arrives like a letter with no address.</span>
+      <span class="line">The second spoon sleeps in the drawer,</span>
+      <span class="line">and I am half of something that remembers being whole.</span>
+    </p>
+  </section>
+
+  <section class="part" data-phase="5">
+    <p class="stanza">
+      <span class="line">Then the dark, where I rehearse the sound of your name</span>
+      <span class="line">and wonder how a person could be so far</span>
+      <span class="line">while still living in every thought I have.</span>
+      <span class="line">Sleep keeps its distance too.</span>
+      <span class="line">I wait for it the way I wait for you,</span>
+      <span class="line">alone, aching to dream again,</span>
+      <span class="line">because in the dream you are always there,</span>
+      <span class="line">the warmest room I have ever entered.</span>
+      <span class="line">I come in with all the cold still on my coat,</span>
+      <span class="line">and once our eyes meet,</span>
+      <span class="line">I forget the cold. I forget the coat.</span>
+      <span class="line">I forget that I am only dreaming.</span>
+    </p>
+  </section>
+
+  <section class="part" data-phase="6">
+    <p class="stanza">
+      <span class="line">You are the calm inside the dark,</span>
+      <span class="line">the light that makes a city feel like home—</span>
+      <span class="line">until the morning I wake</span>
+      <span class="line">and the dream is lying beside me.</span>
+    </p>
+  </section>
+
+  <footer class="end" data-phase="7">
+    <button class="spoons" id="spoons" type="button" aria-label="Two spoons">
+      <svg viewBox="0 0 110 104" fill="currentColor" aria-hidden="true">
+        <g class="spoon a"><path d="M0,-94C7,-94 11,-86 11,-76C11,-65 5,-60 2.4,-54C1.6,-52 1.6,-50 1.6,-48C1.4,-34 2.6,-10 3,-2C3.2,2 -3.2,2 -3,-2C-2.6,-10 -1.4,-34 -1.6,-48C-1.6,-50 -1.6,-52 -2.4,-54C-5,-60 -11,-65 -11,-76C-11,-86 -7,-94 0,-94Z"/><ellipse class="shine" cx="0" cy="-76" rx="6.5" ry="11.5"/></g>
+        <g class="spoon b"><path d="M0,-94C7,-94 11,-86 11,-76C11,-65 5,-60 2.4,-54C1.6,-52 1.6,-50 1.6,-48C1.4,-34 2.6,-10 3,-2C3.2,2 -3.2,2 -3,-2C-2.6,-10 -1.4,-34 -1.6,-48C-1.6,-50 -1.6,-52 -2.4,-54C-5,-60 -11,-65 -11,-76C-11,-86 -7,-94 0,-94Z"/><ellipse class="shine" cx="0" cy="-76" rx="6.5" ry="11.5"/></g>
+      </svg>
+      <span class="hearts" id="hearts"></span>
+    </button>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var body = document.body;
+  var stanzas = [].slice.call(document.querySelectorAll('.stanza'));
+
+  stanzas.forEach(function(s){
+    [].forEach.call(s.children, function(l, i){ l.style.setProperty('--i', i); });
+  });
+
+  if ('IntersectionObserver' in window) {
+    // lines brighten one by one as a stanza arrives, and stay lit
+    var seen = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -16% 0px' });
+    stanzas.forEach(function(s){ seen.observe(s); });
+
+    // whichever part crosses the middle of the screen sets the sky
+    var phase = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting) body.dataset.phase = e.target.dataset.phase;
+      });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    [].forEach.call(document.querySelectorAll('main > [data-phase]'), function(el){ phase.observe(el); });
+  } else {
+    stanzas.forEach(function(s){ s.classList.add('seen'); });
+  }
+
+  // stars
+  var c = document.getElementById('stars'), x = c.getContext('2d');
+  var stars = [], W = 0, H = 0;
+  function size(){
+    if (innerWidth === W && Math.abs(innerHeight - H) < 160) return; // ignore the phone's address bar sliding
+    W = innerWidth; H = innerHeight;
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = W * d; c.height = H * d;
+    x.setTransform(d, 0, 0, d, 0, 0);
+    stars = [];
+    var n = Math.round(W * H / 4800);
+    for (var i = 0; i < n; i++) stars.push({
+      x: Math.random() * W, y: Math.random() * H * 0.9,
+      r: Math.random() * 1.1 + 0.3, p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.1
+    });
+    draw(0);
+  }
+  function draw(t){
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#fff6e6';
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i], tw = Math.sin(s.p + t / 1000 * s.s);
+      x.globalAlpha = reduce ? 0.8 : 0.4 + 0.6 * tw * tw;
+      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.2832); x.fill();
+    }
+  }
+  function loop(t){
+    var p = +body.dataset.phase;
+    if (p >= 4 && p <= 6) draw(t);
+    requestAnimationFrame(loop);
+  }
+  size();
+  addEventListener('resize', size);
+  if (!reduce) requestAnimationFrame(loop);
+
+  // two spoons: they come together when the ending arrives, and hearts drift up
+  var spoons = document.getElementById('spoons'), hearts = document.getElementById('hearts');
+  var HEART = '<span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C5.6 15.6 2.5 12.3 2.5 8.6 2.5 5.9 4.6 3.8 7.2 3.8c1.9 0 3.6 1 4.8 2.8 1.2-1.8 2.900-2.800 4.800-2.800 2.600 0 4.700 2.100 4.700 4.800 0 3.700-3.100 7-9.500 12.100z"/></svg></span>';
+  var TINTS = ['#d9577a', '#e77a94', '#f09aae', '#c9486c'];
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function burst(n){
+    for (var i = 0; i < n; i++) {
+      var h = document.createElement('span');
+      h.className = 'heart';
+      h.innerHTML = HEART;
+      var set = function(k, v){ h.style.setProperty(k, v); };
+      set('--s', rnd(11, 22).toFixed(1) + 'px');
+      set('--c', TINTS[i % TINTS.length]);
+      set('--x0', rnd(-8, 8).toFixed(1) + 'px');
+      set('--x1', rnd(-46, 46).toFixed(1) + 'px');
+      set('--up', rnd(-150, -250).toFixed(0) + 'px');
+      set('--a', rnd(4, 11).toFixed(1) + 'px');
+      set('--sw', rnd(1.1, 1.9).toFixed(2) + 's');
+      set('--d', rnd(2.8, 4.2).toFixed(2) + 's');
+      set('--w', (i * 0.22 + rnd(0, 0.15)).toFixed(2) + 's');
+      h.addEventListener('animationend', function(e){ if (e.target === this) this.remove(); });
+      hearts.appendChild(h);
+    }
+  }
+  function meet(){
+    if (spoons.classList.contains('together')) return;
+    spoons.classList.add('together');
+    setTimeout(function(){ burst(6); }, reduce ? 200 : 1900);
+  }
+  if ('IntersectionObserver' in window) {
+    var arrive = new IntersectionObserver(function(es){
+      if (es[0].isIntersecting) { meet(); arrive.disconnect(); }
+    }, { threshold: 0.9, rootMargin: '0px 0px -12% 0px' });
+    arrive.observe(spoons);
+  } else meet();
+  spoons.addEventListener('click', function(){
+    meet();
+    spoons.classList.remove('tap'); void spoons.offsetWidth; spoons.classList.add('tap');
+    burst(5);
+  });
+})();
+</script>
+</body>
+</html>
