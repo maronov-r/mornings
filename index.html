@@ -8,75 +8,62 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&family=EB+Garamond:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{
   /* layout: one narrow, left-aligned column of verse over a fixed sky that
-     moves from dawn to dusk to night to sunrise as each stanza passes */
+     follows the reader's scroll from dawn to dusk to night to sunrise */
   --ink-day:#2b2244;
   --ink-night:#fdf1e4;
   --dawn:#f7dccb;
-  --night:#0c1033;
   --rose:#d9577a;
   --moon:#f6ecd6;
+  --sun:#fff1d6;
   --display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --body:"EB Garamond","Iowan Old Style",Palatino,Georgia,serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{height:100%;-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--dawn)}
 body{
-  margin:0;min-height:100%;
+  margin:0;
   background:var(--dawn);
-  color:var(--ink);
+  color:var(--ink-day);
   font-family:var(--body);
-  transition:color 1.6s ease;
-  overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
   -webkit-tap-highlight-color:transparent;
 }
 
-/* ---- phase tokens: what the sky is doing for each part of the poem ---- */
-body{--ink:var(--ink-day);--halo:none;--stars:0;--so:.9;--sx:62vw;--sy:74vh;--sc:#fff1d6;--mo:0;--my:30px}
-body[data-phase="1"]{--sx:64vw;--sy:56vh}
-body[data-phase="2"]{--sx:60vw;--sy:16vh;--sc:#fff8e2}
-body[data-phase="3"]{--sx:6vw;--sy:30vh;--sc:#ffe3ab}
-body[data-phase="4"]{--ink:var(--ink-night);--halo:0 1px 14px rgba(12,10,45,.5);--stars:.3;--sx:-6vw;--sy:80vh;--sc:#ffb07a;--so:.8}
-body[data-phase="5"]{--ink:var(--ink-night);--halo:0 1px 14px rgba(12,10,45,.5);--stars:1;--sx:58vw;--sy:112vh;--so:0;--mo:1;--my:0px}
-body[data-phase="6"]{--ink:var(--ink-night);--halo:0 1px 14px rgba(12,10,45,.5);--stars:.45;--sx:58vw;--sy:90vh;--sc:#ffc9a0;--so:.55;--mo:.35;--my:-12px}
-body[data-phase="7"]{--sx:56vw;--sy:46vh;--sc:#fff2cc;--so:1}
-
-/* ---- the sky ---- */
-.sky{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 2s ease;pointer-events:none}
-.s0{background:linear-gradient(180deg,#aab4dc 0%,#e3c2d7 42%,#f9d8bf 78%,#fdebd3 100%)}
+/* ---- the sky: stacked layers, faded by scroll position (opacity and transform only) ---- */
+.fixed{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
+.sky{z-index:0;opacity:0;will-change:opacity}
+.s0{opacity:1;background:linear-gradient(180deg,#aab4dc 0%,#e3c2d7 42%,#f9d8bf 78%,#fdebd3 100%)}
 .s1{background:linear-gradient(180deg,#c3d1ee 0%,#efd8e2 48%,#fde8d1 100%)}
 .s2{background:linear-gradient(180deg,#b6d2f0 0%,#e2ecf6 52%,#fdf3e0 100%)}
-.s3{background:linear-gradient(180deg,#a6c4e8 0%,#f0deC4 55%,#f8cd95 100%)}
+.s3{background:linear-gradient(180deg,#a6c4e8 0%,#f0dec4 55%,#f8cd95 100%)}
 .s4{background:linear-gradient(180deg,#272150 0%,#57346a 40%,#8f486d 74%,#a8566a 100%)}
 .s5{background:linear-gradient(180deg,#080b26 0%,#131845 55%,#272256 100%)}
 .s6{background:linear-gradient(180deg,#171d4a 0%,#43376f 45%,#8d5479 80%,#b06877 100%)}
 .s7{background:linear-gradient(180deg,#a9c3ec 0%,#f3cfd6 46%,#ffdcae 82%,#fff0d2 100%)}
-body[data-phase="0"] .s0,body[data-phase="1"] .s1,body[data-phase="2"] .s2,body[data-phase="3"] .s3,
-body[data-phase="4"] .s4,body[data-phase="5"] .s5,body[data-phase="6"] .s6,body[data-phase="7"] .s7{opacity:1}
 
-#stars{position:fixed;inset:0;width:100%;height:100%;z-index:1;opacity:var(--stars);transition:opacity 2.2s ease;pointer-events:none}
+.stars{z-index:1;opacity:0;will-change:opacity}
+.stars canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.stars.on canvas{animation:twinkle 3.6s ease-in-out infinite alternate}
+.stars.on canvas + canvas{animation-delay:-3.6s;animation-duration:4.7s}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
 
 .sun{
   position:fixed;left:0;top:0;z-index:1;pointer-events:none;
   width:min(46vw,210px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,var(--sc) 0%,var(--sc) 30%,transparent 70%);
-  opacity:var(--so);
-  transform:translate(var(--sx),var(--sy));
-  transition:transform 2.8s cubic-bezier(.4,0,.2,1),opacity .9s ease;
+  margin:calc(min(46vw,210px) / -2) 0 0 calc(min(46vw,210px) / -2);
+  background:radial-gradient(circle,var(--sun) 0%,var(--sun) 28%,rgba(255,241,214,0) 70%);
+  opacity:.9;transform:translate3d(64vw,74vh,0);will-change:transform,opacity;
 }
 .moon{
   position:fixed;right:9vw;top:7vh;z-index:1;pointer-events:none;
   width:42px;height:42px;border-radius:50%;
   box-shadow:inset -11px 5px 0 0 var(--moon);
-  filter:drop-shadow(0 0 14px rgba(246,236,214,.55));
-  opacity:var(--mo);
-  transform:translateY(var(--my)) rotate(-18deg);
-  transition:opacity 2s ease,transform 2.8s ease;
+  opacity:0;transform:rotate(-18deg);will-change:opacity;
 }
 
 /* ---- the page ---- */
@@ -87,89 +74,82 @@ main{position:relative;z-index:2;max-width:31rem;margin:0 auto;padding:0 28px}
   display:flex;flex-direction:column;justify-content:flex-end;gap:18px;
   padding:72px 0 56px;
 }
-.eyebrow{
-  margin:0;font-size:.8rem;letter-spacing:.32em;text-transform:uppercase;
-  opacity:.72;
-}
+.eyebrow{margin:0;font-size:.8rem;letter-spacing:.32em;text-transform:uppercase;opacity:.72}
 h1{
   margin:0;font-family:var(--display);font-weight:300;font-style:italic;
   font-size:clamp(2.8rem,13vw,4.4rem);line-height:.98;letter-spacing:-.01em;
   text-wrap:balance;
 }
 .cue{display:block;margin-top:26px;width:1px;height:44px;background:currentColor;opacity:.6;transform-origin:top;animation:drip 2.8s ease-in-out infinite}
-@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:.6}100%{transform:scaleY(1);opacity:0}}
 
-section.part{padding:clamp(84px,17vh,170px) 0}
+section.part{padding:clamp(96px,19vh,180px) 0}
 section.part:first-of-type{padding-top:40px}
+.js .part[data-phase="4"],.js .part[data-phase="5"],.js .part[data-phase="6"]{color:var(--ink-night)}
 
-.stanza{
-  margin:0;
-  font-size:clamp(1.14rem,4.75vw,1.4rem);
-  line-height:1.72;
-  text-shadow:var(--halo);
-}
+.stanza{margin:0;font-size:clamp(1.14rem,4.75vw,1.4rem);line-height:1.72}
 .line{
   display:block;
   /* a line too long for the screen turns over with a hanging indent */
   padding-left:1.5em;text-indent:-1.5em;
 }
-.js .line{opacity:.2;transition:opacity 1.2s ease calc(var(--i,0) * 130ms)}
+.js .line{opacity:.16;transition:opacity 1s ease calc(var(--i,0) * 90ms)}
 .js .seen .line{opacity:1}
 
-.end{
-  padding:clamp(60px,12vh,120px) 0 clamp(150px,30vh,260px);
-  display:flex;justify-content:center;
-}
+/* ---- the ending ---- */
+.end{min-height:92vh;min-height:92lvh;display:flex;align-items:center;justify-content:center}
 .spoons{
-  position:relative;appearance:none;border:0;background:none;padding:12px 18px;margin:0;
-  color:inherit;cursor:pointer;font:inherit;border-radius:18px;
+  position:relative;display:block;width:124px;height:132px;
+  appearance:none;border:0;background:none;padding:0;margin:0;
+  color:inherit;cursor:pointer;border-radius:18px;
 }
-.spoons svg{display:block;width:124px;height:auto;overflow:visible}
 .spoons:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-.spoons.tap svg{animation:clink .5s ease}
+.pair{position:absolute;inset:0;display:block}
+.spoons.tap .pair{animation:clink .5s ease}
 @keyframes clink{0%,100%{transform:scale(1)}40%{transform:scale(.95) rotate(-1.5deg)}70%{transform:scale(1.02)}}
 
 /* the second spoon comes out of the drawer and leans in */
-.spoon{transform-origin:0 0;transition:transform 2.2s cubic-bezier(.25,.8,.25,1),opacity 1.4s ease}
-.spoon.a{transform:translate(40px,100px) rotate(2.5deg)}
-.spoon.b{transform:translate(70px,100px) rotate(-2.5deg)}
-.js .spoons:not(.together) .spoon.a{transform:translate(40px,100px) rotate(0deg)}
-.js .spoons:not(.together) .spoon.b{transform:translate(104px,100px) rotate(9deg);opacity:0}
+.spoon{
+  position:absolute;top:12px;width:26px;height:108px;display:block;
+  transform-origin:50% 100%;will-change:transform,opacity;
+  transition:transform 2.2s cubic-bezier(.25,.8,.25,1),opacity 1.4s ease;
+}
+.spoon.a{left:32px;transform:rotate(2.5deg)}
+.spoon.b{left:66px;transform:rotate(-2.5deg)}
+.js .spoons:not(.together) .spoon.a{transform:rotate(0deg)}
+.js .spoons:not(.together) .spoon.b{transform:translate3d(36px,0,0) rotate(9deg);opacity:0}
 .spoon .shine{fill:none;stroke:#fff;stroke-opacity:.28;stroke-width:1}
 
-.hearts{position:absolute;left:50%;top:18px;width:0;height:0;pointer-events:none}
+.hearts{position:absolute;left:50%;top:22px;width:0;height:0;pointer-events:none}
 .heart{
   position:absolute;left:0;top:0;width:var(--s,16px);height:var(--s,16px);margin-left:calc(var(--s,16px) / -2);
-  color:var(--c,var(--rose));opacity:0;
-  filter:drop-shadow(0 2px 5px rgba(217,87,122,.28));
+  color:var(--c,var(--rose));opacity:0;will-change:transform,opacity;
   animation:rise var(--d,3.2s) cubic-bezier(.2,.6,.3,1) var(--w,0s) forwards;
 }
 .heart span{display:block;width:100%;height:100%;animation:sway var(--sw,1.5s) ease-in-out var(--w,0s) infinite alternate}
 .heart svg{display:block;width:100%;height:100%}
 @keyframes rise{
-  0%{transform:translate(var(--x0,0px),6px) scale(.2);opacity:0}
+  0%{transform:translate3d(var(--x0,0px),6px,0) scale(.2);opacity:0}
   14%{opacity:.95}
   60%{opacity:.85}
-  100%{transform:translate(var(--x1,0px),var(--up,-200px)) scale(1);opacity:0}
+  100%{transform:translate3d(var(--x1,0px),var(--up,-200px),0) scale(1);opacity:0}
 }
 @keyframes sway{from{transform:translateX(calc(var(--a,8px) * -1)) rotate(-8deg)}to{transform:translateX(var(--a,8px)) rotate(8deg)}}
 
 @media (prefers-reduced-motion:reduce){
-  .spoon{transition:none}
-  .heart span{animation:none}
   .js .line{opacity:1;transition:none}
-  .cue{animation:none}
-  .sky,.sun,.moon,#stars,body{transition-duration:.01s}
+  .cue,.stars.on canvas,.heart span{animation:none}
+  .spoon{transition:none}
 }
 </style>
 </head>
-<body data-phase="0">
+<body>
 
-<div class="sky s0"></div><div class="sky s1"></div><div class="sky s2"></div><div class="sky s3"></div>
-<div class="sky s4"></div><div class="sky s5"></div><div class="sky s6"></div><div class="sky s7"></div>
-<canvas id="stars" aria-hidden="true"></canvas>
-<div class="sun" aria-hidden="true"></div>
-<div class="moon" aria-hidden="true"></div>
+<div class="fixed sky s0"></div><div class="fixed sky s1"></div><div class="fixed sky s2"></div><div class="fixed sky s3"></div>
+<div class="fixed sky s4"></div><div class="fixed sky s5"></div><div class="fixed sky s6"></div><div class="fixed sky s7"></div>
+<div class="fixed stars" id="stars" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+<div class="sun" id="sun" aria-hidden="true"></div>
+<div class="moon" id="moon" aria-hidden="true"></div>
 
 <main>
   <header class="cover" data-phase="0">
@@ -261,10 +241,10 @@ section.part:first-of-type{padding-top:40px}
 
   <footer class="end" data-phase="7">
     <button class="spoons" id="spoons" type="button" aria-label="Two spoons">
-      <svg viewBox="0 0 110 104" fill="currentColor" aria-hidden="true">
-        <g class="spoon a"><path d="M0,-94C7,-94 11,-86 11,-76C11,-65 5,-60 2.4,-54C1.6,-52 1.6,-50 1.6,-48C1.4,-34 2.6,-10 3,-2C3.2,2 -3.2,2 -3,-2C-2.6,-10 -1.4,-34 -1.6,-48C-1.6,-50 -1.6,-52 -2.4,-54C-5,-60 -11,-65 -11,-76C-11,-86 -7,-94 0,-94Z"/><ellipse class="shine" cx="0" cy="-76" rx="6.5" ry="11.5"/></g>
-        <g class="spoon b"><path d="M0,-94C7,-94 11,-86 11,-76C11,-65 5,-60 2.4,-54C1.6,-52 1.6,-50 1.6,-48C1.4,-34 2.6,-10 3,-2C3.2,2 -3.2,2 -3,-2C-2.6,-10 -1.4,-34 -1.6,-48C-1.6,-50 -1.6,-52 -2.4,-54C-5,-60 -11,-65 -11,-76C-11,-86 -7,-94 0,-94Z"/><ellipse class="shine" cx="0" cy="-76" rx="6.5" ry="11.5"/></g>
-      </svg>
+      <span class="pair">
+        <svg class="spoon a" viewBox="-12 -96 24 100" fill="currentColor" aria-hidden="true"><path d="M0,-94C7,-94 11,-86 11,-76C11,-65 5,-60 2.4,-54C1.6,-52 1.6,-50 1.6,-48C1.4,-34 2.6,-10 3,-2C3.2,2 -3.2,2 -3,-2C-2.6,-10 -1.4,-34 -1.6,-48C-1.6,-50 -1.6,-52 -2.4,-54C-5,-60 -11,-65 -11,-76C-11,-86 -7,-94 0,-94Z"/><ellipse class="shine" cx="0" cy="-76" rx="6.5" ry="11.5"/></svg>
+        <svg class="spoon b" viewBox="-12 -96 24 100" fill="currentColor" aria-hidden="true"><path d="M0,-94C7,-94 11,-86 11,-76C11,-65 5,-60 2.4,-54C1.6,-52 1.6,-50 1.6,-48C1.4,-34 2.6,-10 3,-2C3.2,2 -3.2,2 -3,-2C-2.6,-10 -1.4,-34 -1.6,-48C-1.6,-50 -1.6,-52 -2.4,-54C-5,-60 -11,-65 -11,-76C-11,-86 -7,-94 0,-94Z"/><ellipse class="shine" cx="0" cy="-76" rx="6.5" ry="11.5"/></svg>
+      </span>
       <span class="hearts" id="hearts"></span>
     </button>
   </footer>
@@ -273,70 +253,105 @@ section.part:first-of-type{padding-top:40px}
 <script>
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var body = document.body;
+  var $ = function(id){ return document.getElementById(id); };
   var stanzas = [].slice.call(document.querySelectorAll('.stanza'));
+  var parts = [].slice.call(document.querySelectorAll('main > [data-phase]'));
+  var skies = [].slice.call(document.querySelectorAll('.sky'));
+  var sun = $('sun'), moon = $('moon'), starBox = $('stars');
 
   stanzas.forEach(function(s){
     [].forEach.call(s.children, function(l, i){ l.style.setProperty('--i', i); });
   });
 
+  // lines brighten one by one just before a stanza is reached, and stay lit
   if ('IntersectionObserver' in window) {
-    // lines brighten one by one as a stanza arrives, and stay lit
     var seen = new IntersectionObserver(function(es){
       es.forEach(function(e){
         if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); }
       });
-    }, { rootMargin: '0px 0px -16% 0px' });
+    }, { rootMargin: '0px 0px -6% 0px' });
     stanzas.forEach(function(s){ seen.observe(s); });
-
-    // whichever part crosses the middle of the screen sets the sky
-    var phase = new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if (e.isIntersecting) body.dataset.phase = e.target.dataset.phase;
-      });
-    }, { rootMargin: '-50% 0px -50% 0px' });
-    [].forEach.call(document.querySelectorAll('main > [data-phase]'), function(el){ phase.observe(el); });
   } else {
     stanzas.forEach(function(s){ s.classList.add('seen'); });
   }
 
-  // stars
-  var c = document.getElementById('stars'), x = c.getContext('2d');
-  var stars = [], W = 0, H = 0;
-  function size(){
-    if (innerWidth === W && Math.abs(innerHeight - H) < 160) return; // ignore the phone's address bar sliding
-    W = innerWidth; H = innerHeight;
-    var d = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = W * d; c.height = H * d;
-    x.setTransform(d, 0, 0, d, 0, 0);
-    stars = [];
-    var n = Math.round(W * H / 4800);
-    for (var i = 0; i < n; i++) stars.push({
-      x: Math.random() * W, y: Math.random() * H * 0.9,
-      r: Math.random() * 1.1 + 0.3, p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.1
-    });
-    draw(0);
+  // ---- the sky follows the scroll ----
+  // per phase 0..7: sun x, sun y (fractions of the screen), sun, moon and star opacity
+  var SX = [.64, .65, .62, .64, .62, .60, .60, .58];
+  var SY = [.74, .56, .16, .38, .80, 1.18, .96, .44];
+  var SO = [.90, .90, .90, .90, .70, 0, .55, 1];
+  var MO = [0, 0, 0, 0, 0, 1, .35, 0];
+  var ST = [0, 0, 0, 0, .3, 1, .45, 0];
+  var bounds = [], W = 0, H = 0, ticking = false;
+  var last = { sky: [], vis: [], sun: '', so: -1, mo: -1, st: -1 };
+
+  function at(a, p){ var i = Math.min(a.length - 2, Math.floor(p)), f = p - i; return a[i] + (a[i + 1] - a[i]) * f; }
+  function measure(){
+    var y = window.pageYOffset;
+    bounds = parts.slice(1).map(function(el){ return el.getBoundingClientRect().top + y; });
   }
-  function draw(t){
-    x.clearRect(0, 0, W, H);
-    x.fillStyle = '#fff6e6';
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i], tw = Math.sin(s.p + t / 1000 * s.s);
-      x.globalAlpha = reduce ? 0.8 : 0.4 + 0.6 * tw * tw;
-      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.2832); x.fill();
+  function frame(){
+    ticking = false;
+    var vh = window.innerHeight, mid = window.pageYOffset + vh / 2, R = vh * 0.3;
+    var t = [], p = 0, i, k;
+    for (i = 0; i < bounds.length; i++) {
+      var x = (mid - (bounds[i] - R)) / (2 * R);
+      x = x < 0 ? 0 : x > 1 ? 1 : x;
+      t[i] = x * x * (3 - 2 * x);
+      p += t[i];
+    }
+    var top = 0;
+    for (i = bounds.length - 1; i >= 0; i--) if (t[i] >= 1) { top = i + 1; break; }
+    for (k = 0; k < skies.length; k++) {
+      var o = k === 0 ? 1 : +t[k - 1].toFixed(3);
+      var vis = k >= top && o > 0;
+      if (last.vis[k] !== vis) { skies[k].style.visibility = vis ? 'visible' : 'hidden'; last.vis[k] = vis; }
+      if (vis && last.sky[k] !== o) { skies[k].style.opacity = o; last.sky[k] = o; }
+    }
+    var tr = 'translate3d(' + (at(SX, p) * W).toFixed(1) + 'px,' + (at(SY, p) * H).toFixed(1) + 'px,0)';
+    if (tr !== last.sun) { sun.style.transform = tr; last.sun = tr; }
+    var so = +at(SO, p).toFixed(3), mo = +at(MO, p).toFixed(3), st = +at(ST, p).toFixed(3);
+    if (so !== last.so) { sun.style.opacity = so; last.so = so; }
+    if (mo !== last.mo) { moon.style.opacity = mo; last.mo = mo; }
+    if (st !== last.st) {
+      starBox.style.opacity = st;
+      if ((st > 0) !== (last.st > 0)) starBox.classList.toggle('on', st > 0);
+      last.st = st;
     }
   }
-  function loop(t){
-    var p = +body.dataset.phase;
-    if (p >= 4 && p <= 6) draw(t);
-    requestAnimationFrame(loop);
-  }
-  size();
-  addEventListener('resize', size);
-  if (!reduce) requestAnimationFrame(loop);
+  function request(){ if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
 
-  // two spoons: they come together when the ending arrives, and hearts drift up
-  var spoons = document.getElementById('spoons'), hearts = document.getElementById('hearts');
+  // stars are painted once; the twinkle is a slow fade between two layers
+  function paintStars(){
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    var w = starBox.clientWidth, h = starBox.clientHeight;
+    [].forEach.call(starBox.children, function(c){
+      c.width = w * d; c.height = h * d;
+      var x = c.getContext('2d');
+      x.setTransform(d, 0, 0, d, 0, 0);
+      x.fillStyle = '#fff6e6';
+      var n = Math.round(w * h / 12000);
+      for (var i = 0; i < n; i++) {
+        x.globalAlpha = 0.45 + Math.random() * 0.55;
+        x.beginPath();
+        x.arc(Math.random() * w, Math.random() * h * 0.92, Math.random() * 1.1 + 0.3, 0, 6.2832);
+        x.fill();
+      }
+    });
+  }
+  function layout(){
+    // a phone's address bar sliding away changes the height; only a width change is a real resize
+    if (window.innerWidth !== W) { W = window.innerWidth; H = starBox.clientHeight || window.innerHeight; paintStars(); }
+    measure(); request();
+  }
+  layout();
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', layout);
+  addEventListener('load', layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
+  // ---- two spoons: they come together when the ending arrives, and hearts drift up ----
+  var spoons = $('spoons'), hearts = $('hearts');
   var HEART = '<span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C5.6 15.6 2.5 12.3 2.5 8.6 2.5 5.9 4.6 3.8 7.2 3.8c1.9 0 3.6 1 4.8 2.8 1.2-1.8 2.900-2.800 4.800-2.800 2.600 0 4.700 2.100 4.700 4.800 0 3.700-3.100 7-9.500 12.100z"/></svg></span>';
   var TINTS = ['#d9577a', '#e77a94', '#f09aae', '#c9486c'];
   function rnd(a, b){ return a + Math.random() * (b - a); }
@@ -345,16 +360,16 @@ section.part:first-of-type{padding-top:40px}
       var h = document.createElement('span');
       h.className = 'heart';
       h.innerHTML = HEART;
-      var set = function(k, v){ h.style.setProperty(k, v); };
-      set('--s', rnd(11, 22).toFixed(1) + 'px');
-      set('--c', TINTS[i % TINTS.length]);
-      set('--x0', rnd(-8, 8).toFixed(1) + 'px');
-      set('--x1', rnd(-46, 46).toFixed(1) + 'px');
-      set('--up', rnd(-150, -250).toFixed(0) + 'px');
-      set('--a', rnd(4, 11).toFixed(1) + 'px');
-      set('--sw', rnd(1.1, 1.9).toFixed(2) + 's');
-      set('--d', rnd(2.8, 4.2).toFixed(2) + 's');
-      set('--w', (i * 0.22 + rnd(0, 0.15)).toFixed(2) + 's');
+      var s = h.style;
+      s.setProperty('--s', rnd(11, 22).toFixed(1) + 'px');
+      s.setProperty('--c', TINTS[i % TINTS.length]);
+      s.setProperty('--x0', rnd(-8, 8).toFixed(1) + 'px');
+      s.setProperty('--x1', rnd(-46, 46).toFixed(1) + 'px');
+      s.setProperty('--up', rnd(-150, -250).toFixed(0) + 'px');
+      s.setProperty('--a', rnd(4, 11).toFixed(1) + 'px');
+      s.setProperty('--sw', rnd(1.1, 1.9).toFixed(2) + 's');
+      s.setProperty('--d', rnd(2.8, 4.2).toFixed(2) + 's');
+      s.setProperty('--w', (i * 0.22 + rnd(0, 0.15)).toFixed(2) + 's');
       h.addEventListener('animationend', function(e){ if (e.target === this) this.remove(); });
       hearts.appendChild(h);
     }
@@ -373,7 +388,7 @@ section.part:first-of-type{padding-top:40px}
   spoons.addEventListener('click', function(){
     meet();
     spoons.classList.remove('tap'); void spoons.offsetWidth; spoons.classList.add('tap');
-    burst(5);
+    if (hearts.children.length < 24) burst(5);
   });
 })();
 </script>
