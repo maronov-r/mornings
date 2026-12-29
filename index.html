@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#aab4dc">
-<title>The mornings without you</title>
+<title>For you</title>
 <meta name="claude:search" content="A love poem presented as a slow scroll made for a phone. The sky behind the lines moves from morning through evening and night to sunrise as the reader scrolls, with stars and a crescent moon in the night stanzas. Soft serif type on a single narrow column. Also a digital poem card or love letter.">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&family=EB+Garamond:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{
   /* layout: one narrow, left-aligned column of verse. The sky is painted into the
@@ -20,7 +20,6 @@
   --rose:#d9577a;
   --moon:#f6ecd6;
   --sun:#fff1d6;
-  --display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --body:"EB Garamond","Iowan Old Style",Palatino,Georgia,serif;
   color-scheme:light;
 }
@@ -61,15 +60,9 @@ body{
 main{overflow:hidden}
 
 .cover{
-  min-height:82vh;min-height:82svh;
+  min-height:46vh;min-height:46svh;
   display:flex;flex-direction:column;justify-content:flex-end;gap:18px;
   padding-top:72px;padding-bottom:56px;
-}
-.eyebrow{margin:0;font-size:.8rem;letter-spacing:.32em;text-transform:uppercase;opacity:.72}
-h1{
-  margin:0;font-family:var(--display);font-weight:300;font-style:italic;
-  font-size:clamp(2.8rem,13vw,4.4rem);line-height:.98;letter-spacing:-.01em;
-  text-wrap:balance;
 }
 .cue{display:block;margin-top:26px;width:1px;height:44px;background:currentColor;opacity:.6;transform-origin:top;animation:drip 2.8s ease-in-out infinite}
 @keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:.6}100%{transform:scaleY(1);opacity:0}}
@@ -153,8 +146,6 @@ section.part:first-of-type{padding-top:40px}
   <header class="cover" data-phase="0">
     <img class="sky" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAIACAIAAAAngypRAAAAxklEQVR42tWXQQ6AIAwEt4b/P8Szz/EvePCgmAZ3KQQ9GWPapTDdiq3bDmABcD2S3d+IbwkWCZfVE5Dnqc+t3VUfk7rY5Gq4dVdXwv+tnn9cu9MBH1QvSR6vPqIbP6j+sKBzkyep96ndD/As1kWKTyYstyLUevx+fQg5UW1JzXPlPRnR9q1ZhI5TYeCnNiEkI9UKA5+a33Jm/qnnV/ubCSJFLImHgRhgOgzWBfYSKdrZ5fOTTZXxF8qlchypIAzEbUKGQUbqAIe7HZxnnCl+AAAAAElFTkSuQmCC" alt="">
     <span class="sun" aria-hidden="true"></span>
-    <p class="eyebrow">A poem, for you</p>
-    <h1>The mornings without you</h1>
     <i class="cue" aria-hidden="true"></i>
   </header>
 
@@ -318,7 +309,7 @@ section.part:first-of-type{padding-top:40px}
     stanzas.forEach(function(s){ s.classList.add('seen'); });
   }
 
-  // photos are decoded one by one up front, while the title is being read, then fade in as they arrive
+  // photos are decoded one by one up front, while the opening lines are being read, then fade in as they arrive
   var photos = [].slice.call(document.querySelectorAll('.ph'));
   function ready(p){
     var img = p.querySelector('img');
